@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 测试输出文件
+test*.docx
+output*.docx
+test_out*.docx
+test_3line.docx
+test_formatted.docx
+test_full_features*.docx
+test_p1_verify*.docx
+test_problem_doc*.docx
+test_expected_doc.docx
+
+# 临时文件
+*.txt (except requirements.txt)
+extracted_pdf.txt
+target.txt
+
+# 缓存
+.pytest_cache/
+.idea/
+.coverage
+htmlcov/
+
+# PDF 样例
+*排版样例*.pdf
+
+# 其他
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Claude 相关（可选，注释掉以便保留会话记忆）
+# .claude/
+
+# 其他临时文件
+verify_format.py
+compare_docs.py
+create_test_docs.py
+create_test_doc.py
+extract_pdf.py
+
+# 文档（开发过程文档，可选保留）
+# TODO.md
+# TODO_NEW.md
+# TRACEABILITY.md
+# .cursorrules
+
+# other 文件夹（不提交到 git）
+other/

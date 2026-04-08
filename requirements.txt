@@ -1,0 +1,6 @@
+# requirements.txt
+python-docx>=1.1.0
+lxml>=4.9.0
+PySide6>=6.6.0
+pyinstaller>=6.0      # 打包用，开发时可选
+pytest>=7.0           # 测试用
