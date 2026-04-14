@@ -20,7 +20,13 @@ from docx.oxml import OxmlElement
 from docx.shared import Pt
 
 from .config import FONT_CN_BODY, FONT_CN_HEADING, FONT_EN, SIZE_BODY, SIZE_HEADING1, LINE_SPACING_PT
-from .utils import get_paragraph_heading_level, set_east_asia_font, set_line_spacing_exact
+from .utils import (
+    get_paragraph_heading_level,
+    set_east_asia_font,
+    set_line_spacing_exact,
+    set_line_spacing_single,
+    set_paragraph_font,
+)
 
 _RE_ACK = re.compile(r'^致谢[语]?$')
 
@@ -78,7 +84,7 @@ class AcknowledgementFormatter:
         para.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.paragraph_format.space_before = Pt(0.8 * SIZE_HEADING1.pt)
         para.paragraph_format.space_after  = Pt(0.5 * SIZE_HEADING1.pt)
-        self._set_line_spacing_single(para)
+        set_line_spacing_single(para)
         for run in para.runs:
             run.bold = True
             run.font.size = SIZE_HEADING1
@@ -94,14 +100,4 @@ class AcknowledgementFormatter:
         for run in para.runs:
             run.font.size = SIZE_BODY
             set_east_asia_font(run, FONT_CN_BODY, FONT_EN)
-
-    @staticmethod
-    def _set_line_spacing_single(para) -> None:
-        pPr = para._p.get_or_add_pPr()
-        spacing = pPr.find(qn("w:spacing"))
-        if spacing is None:
-            spacing = OxmlElement("w:spacing")
-            pPr.append(spacing)
-        spacing.set(qn("w:line"),     "240")
-        spacing.set(qn("w:lineRule"), "auto")
 

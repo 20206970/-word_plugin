@@ -7,7 +7,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 from .config import (
     FONT_CN_BODY, FONT_CN_HEADING, FONT_EN,
-    SIZE_BODY, SIZE_HEADING1,
+    SIZE_BODY, SIZE_CAPTION, SIZE_HEADING1,
     RE_REF_ITEM,
 )
 from .utils import (
@@ -88,7 +88,7 @@ class ReferenceFormatter:
 
             # 字体
             for run in para.runs:
-                run.font.size = SIZE_BODY
+                run.font.size = SIZE_CAPTION
                 set_east_asia_font(run, FONT_CN_BODY, FONT_EN)
             # 行距：1.5倍行距
             para.paragraph_format.line_spacing = 1.5

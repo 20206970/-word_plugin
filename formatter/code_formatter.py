@@ -21,7 +21,7 @@ from docx.oxml import OxmlElement
 from docx.shared import Pt
 
 from .config import FONT_CN_BODY, FONT_EN
-from .utils import set_east_asia_font
+from .utils import set_east_asia_font, set_line_spacing_single
 
 
 # 代码块样式名集合（不区分大小写匹配）
@@ -85,7 +85,7 @@ class CodeFormatter:
         pf.space_before = Pt(0)
         pf.space_after  = Pt(0)
         # 单倍行距
-        self._set_line_spacing_single(para)
+        set_line_spacing_single(para)
 
         for run in para.runs:
             # 不加粗
@@ -102,15 +102,4 @@ class CodeFormatter:
     def _has_chinese(self, text: str) -> bool:
         """判断文本是否含中文字符。"""
         return any(0x4E00 <= ord(c) <= 0x9FFF for c in text)
-
-    @staticmethod
-    def _set_line_spacing_single(para) -> None:
-        """设置单倍行距。"""
-        pPr = para._p.get_or_add_pPr()
-        spacing = pPr.find(qn("w:spacing"))
-        if spacing is None:
-            spacing = OxmlElement("w:spacing")
-            pPr.append(spacing)
-        spacing.set(qn("w:line"),     "240")
-        spacing.set(qn("w:lineRule"), "auto")
 

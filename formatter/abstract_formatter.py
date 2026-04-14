@@ -14,7 +14,14 @@ from .config import (
     RE_ABSTRACT_CN, RE_ABSTRACT_EN, RE_KEYWORDS_CN, RE_KEYWORDS_EN,
     LINE_SPACING_PT,
 )
-from .utils import get_paragraph_heading_level, set_east_asia_font, set_line_spacing_exact
+from .utils import (
+    get_paragraph_heading_level,
+    set_east_asia_font,
+    set_line_spacing_exact,
+    set_line_spacing_single,
+    set_paragraph_font,
+    clear_paragraph_runs,
+)
 
 
 class AbstractFormatter:
@@ -110,10 +117,8 @@ class AbstractFormatter:
         keywords_raw = text[m.end():]               # 内容部分
         keywords_content = re.sub(r'[;；,，]\s*', '；', keywords_raw.strip())
 
-        # 清空所有 run
-        p = para._p
-        for r in p.findall(qn("w:r")):
-            p.remove(r)
+        # 清空所有 run 并重建
+        clear_paragraph_runs(para)
 
         # run_label：黑体小四加粗
         run_label = para.add_run(label)
@@ -144,10 +149,8 @@ class AbstractFormatter:
         keywords_raw = text[m.end():]
         keywords_content = re.sub(r'[;；]\s*', '; ', keywords_raw.strip())
 
-        # 清空所有 run
-        p = para._p
-        for r in p.findall(qn("w:r")):
-            p.remove(r)
+        # 清空所有 run 并重建
+        clear_paragraph_runs(para)
 
         # run_label：Times New Roman 小四加粗
         run_label = para.add_run(label)
@@ -179,13 +182,4 @@ class AbstractFormatter:
 
     def _set_line_spacing_single(self, para) -> None:
         """设置单倍行距。"""
-        pPr = para._p.get_or_add_pPr()
-        spacing = pPr.find(qn("w:spacing"))
-        if spacing is None:
-            spacing = OxmlElement("w:spacing")
-            pPr.append(spacing)
-        spacing.set(qn("w:line"),     "240")
-        spacing.set(qn("w:lineRule"), "auto")
-        # 清除 exact 行距
-        for attr in [qn("w:before"), qn("w:after")]:
-            pass  # space_before/after 已通过 paragraph_format 设置
+        set_line_spacing_single(para)

@@ -5,6 +5,7 @@
 """
 
 import os
+from collections import deque
 from pathlib import Path
 from typing import Optional
 
@@ -46,7 +47,7 @@ def _get_row_span(cell) -> int:
     return 1
 
 
-def _collect_all_tables(document: Document) -> list:
+def _collect_all_tables(document: Document) -> list[Table]:
     """递归收集文档中所有表格，包括嵌套在表格单元格内的表格。
 
     Args:
@@ -56,9 +57,9 @@ def _collect_all_tables(document: Document) -> list:
         所有 Table 对象的列表（广度优先）。
     """
     all_tables = []
-    queue = list(document.tables)
+    queue = deque(document.tables)  # 使用 deque 以获得 O(1) 的 popleft 性能
     while queue:
-        table = queue.pop(0)
+        table = queue.popleft()
         all_tables.append(table)
         # 收集嵌套表格
         for row in table.rows:

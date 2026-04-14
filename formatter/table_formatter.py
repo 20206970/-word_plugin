@@ -15,7 +15,13 @@ from .config import (
     SIZE_CAPTION,
     RE_TABLE_CAP,
 )
-from .utils import get_paragraph_heading_level, set_east_asia_font, iter_block_items
+from .utils import (
+    get_paragraph_heading_level,
+    set_east_asia_font,
+    iter_block_items,
+    renumber_captions,
+    set_paragraph_font,
+)
 from three_line_table import apply_three_line_table
 
 
@@ -51,9 +57,7 @@ class TableFormatter:
             for row in table.rows:
                 for cell in row.cells:
                     for para in cell.paragraphs:
-                        for run in para.runs:
-                            run.font.size = SIZE_CAPTION
-                            set_east_asia_font(run, FONT_CN_BODY, FONT_EN)
+                        set_paragraph_font(para, FONT_CN_BODY, FONT_EN, SIZE_CAPTION)
             count += 1
         return [f"[F4] 已格式化 {count} 个表格内字体（宋体/Times New Roman 五号）"]
 
@@ -86,13 +90,9 @@ class TableFormatter:
 
     def _renumber_table_captions(self) -> list:
         """按「表章号.序号」格式重编号表题。
-        
+
         严格策略：仅对"表格前一段"进行重编，避免误改正文引用。
         """
-        chapter = 0
-        table_seq = 0
-        renamed = 0
-
         # 第一遍：收集所有表格前一段的位置
         items_list = list(iter_block_items(self.doc))
         table_caption_indices = set()
@@ -102,35 +102,11 @@ class TableFormatter:
                 if isinstance(prev_item, Paragraph):
                     table_caption_indices.add(i - 1)
 
-        # 第二遍：遍历所有 block，仅对表格前一段进行重编
-        for i, item in enumerate(items_list):
-            if isinstance(item, Paragraph):
-                level = get_paragraph_heading_level(item)
-                if level == 1:
-                    chapter += 1
-                    table_seq = 0
-
-                # 仅当该段落是表格前一段，且匹配表题格式时，才进行重编
-                if i in table_caption_indices:
-                    text = item.text.strip()
-                    if RE_TABLE_CAP.match(text):
-                        table_seq += 1
-                        # 提取表名部分（编号后的文字）
-                        m = RE_TABLE_CAP.match(text)
-                        caption_body = text[m.end():].strip()
-                        new_text = f"表{chapter}.{table_seq} {caption_body}"
-                        # 清空段落重写
-                        for run in item.runs:
-                            run.text = ""
-                        if item.runs:
-                            item.runs[0].text = new_text
-                        else:
-                            item.add_run(new_text)
-                        # 格式化表题字体
-                        for run in item.runs:
-                            run.font.size = SIZE_CAPTION
-                            set_east_asia_font(run, FONT_CN_BODY, FONT_EN)
-                        item.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                        renamed += 1
-
-        return [f"[F4] 已重编号 {renamed} 个表题（仅限表格前一段）"]
+        # 第二遍：使用通用的重编号函数
+        logs = renumber_captions(
+            self.doc,
+            RE_TABLE_CAP,
+            "表",
+            table_caption_indices,
+        )
+        return [logs[0].replace("]", "]（仅限表格前一段）")]

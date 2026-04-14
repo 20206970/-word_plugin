@@ -24,7 +24,7 @@ from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 from .config import FONT_CN_BODY, FONT_CN_HEADING, FONT_EN
-from .utils import set_east_asia_font
+from .utils import set_east_asia_font, set_line_spacing_single
 
 
 # 目录条目样式名映射
@@ -99,7 +99,7 @@ class TocFormatter:
         para.paragraph_format.space_before = Pt(0.8 * 12)  # 约 0.8 行（基准12pt）
         para.paragraph_format.space_after  = Pt(0.5 * 12)
         # 单倍行距
-        self._set_line_spacing_single(para)
+        set_line_spacing_single(para)
         # 字体：黑体小二
         for run in para.runs:
             run.font.size = _SIZE_TOC_TITLE
@@ -135,16 +135,6 @@ class TocFormatter:
                 run.bold = False
                 set_east_asia_font(run, FONT_CN_BODY, FONT_EN)
             self._set_para_font_xml(para, _SIZE_TOC_L2_L3, FONT_CN_BODY, bold=False)
-
-    def _set_line_spacing_single(self, para) -> None:
-        """设置单倍行距。"""
-        pPr = para._p.get_or_add_pPr()
-        spacing = pPr.find(qn("w:spacing"))
-        if spacing is None:
-            spacing = OxmlElement("w:spacing")
-            pPr.append(spacing)
-        spacing.set(qn("w:line"),     "240")
-        spacing.set(qn("w:lineRule"), "auto")
 
     def _set_line_spacing_15(self, para) -> None:
         """设置 1.5 倍行距。"""

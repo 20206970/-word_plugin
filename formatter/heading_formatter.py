@@ -14,7 +14,7 @@ from .config import (
     FONT_CN_HEADING, FONT_CN_BODY, FONT_EN,
     SIZE_HEADING1, SIZE_HEADING2, SIZE_HEADING3, SIZE_HEADING4,
 )
-from .utils import get_paragraph_heading_level, set_east_asia_font
+from .utils import get_paragraph_heading_level, set_east_asia_font, set_line_spacing_single
 
 
 # 编号与正文之间应为两个西文空格
@@ -93,7 +93,7 @@ class HeadingFormatter:
             pf.space_after = rule["space_after"]
 
         # 3. 单倍行距
-        self._set_line_spacing_single(para)
+        set_line_spacing_single(para)
 
         # 4. 缩进（四级标题）
         if rule["indent"] is not None:
@@ -149,14 +149,3 @@ class HeadingFormatter:
         if existing is None:
             pb = OxmlElement("w:pageBreakBefore")
             pPr.append(pb)
-
-    @staticmethod
-    def _set_line_spacing_single(para) -> None:
-        """设置单倍行距。"""
-        pPr = para._p.get_or_add_pPr()
-        spacing = pPr.find(qn("w:spacing"))
-        if spacing is None:
-            spacing = OxmlElement("w:spacing")
-            pPr.append(spacing)
-        spacing.set(qn("w:line"),     "240")
-        spacing.set(qn("w:lineRule"), "auto")
